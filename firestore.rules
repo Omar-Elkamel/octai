@@ -2,11 +2,11 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // غيّر ADMIN_EMAIL_HERE لإيميلك بالحروف الصغيرة (نفس اللي في firebase-config.js)
+    // إيميل صاحب الدفتر (نفس اللي في firebase-config.js)
     function isAdmin() {
       return request.auth != null
         && request.auth.token.email_verified == true
-        && request.auth.token.email.lower() == 'ADMIN_EMAIL_HERE';
+        && request.auth.token.email.lower() == 'x.omar00@gmail.com';
     }
 
     function validLead(d) {
