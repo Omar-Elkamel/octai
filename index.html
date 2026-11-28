@@ -705,26 +705,30 @@ footer{border-top:1px solid #3A3A3A;padding:26px 20px;text-align:center;color:#B
   });
   document.getElementById("orderReq").addEventListener("submit", function(e){
     e.preventDefault();
-    var f = new FormData(e.target), g = function(k){ return String(f.get(k)||"").trim().replace(/\n/g," "); };
+    var form = e.target, f = new FormData(form), g = function(k){ return String(f.get(k)||"").trim().replace(/\n/g," "); };
+    var btn = form.querySelector('button[type="submit"]'), label = btn.textContent;
     var msg = "طلب جديد من موقع أوكتاي\n" +
       "الاسم: " + g("name") + "\n" +
       "الموبايل: " + g("phone") + "\n" +
       "النشاط: " + g("activity") + "\n" +
       "الباقة: " + g("plan") + "\n" +
       "ملاحظات: " + (g("notes") || "-");
-    window.open(wa(msg), "_blank", "noopener");
-    var C = window.OCTAI_FIREBASE, btn = e.target.querySelector('button[type="submit"]');
-    if(C && C.apiKey && window.firebase){
-      try{
-        if(!firebase.apps.length) firebase.initializeApp(C);
-        var d = new Date(), ds = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-        firebase.firestore().collection("leads").add({
-          name:g("name").slice(0,80), phone:g("phone").slice(0,25), activity:g("activity").slice(0,120),
-          plan:g("plan").slice(0,40), notes:g("notes").slice(0,500),
-          status:"جديد", source:"site", date:ds, createdAt:firebase.firestore.FieldValue.serverTimestamp()
-        }).then(function(){ btn.textContent = "طلبك وصلنا ✓"; setTimeout(function(){ btn.textContent = "ابعت الطلب على الواتساب"; }, 4000); }).catch(function(){});
-      }catch(err){}
-    }
+    var link = wa(msg), done = false;
+    function go(){ if(done) return; done = true; btn.disabled = false; btn.textContent = label; window.location.href = link; }
+    var C = window.OCTAI_FIREBASE;
+    if(!(C && C.apiKey && window.firebase && firebase.firestore)){ go(); return; }
+    btn.disabled = true; btn.textContent = "بيتبعت…";
+    try{
+      if(!firebase.apps.length) firebase.initializeApp(C);
+      var d = new Date(), ds = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+      var t = setTimeout(go, 6000);
+      firebase.firestore().collection("leads").add({
+        name:g("name").slice(0,80), phone:g("phone").slice(0,25), activity:g("activity").slice(0,120),
+        plan:g("plan").slice(0,40), notes:g("notes").slice(0,500),
+        status:"جديد", source:"site", date:ds, createdAt:firebase.firestore.FieldValue.serverTimestamp()
+      }).then(function(){ clearTimeout(t); btn.textContent = "طلبك وصلنا ✓"; setTimeout(go, 600); })
+        .catch(function(err){ clearTimeout(t); console.error("lead save failed", err); go(); });
+    }catch(err){ console.error(err); go(); }
   });
 
   /* ===== demo ledger ===== */
