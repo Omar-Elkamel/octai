@@ -362,7 +362,7 @@ tr:last-child td{border-bottom:0}
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="../firebase-config.js"></script>
+<script>document.write('<script src="../firebase-config.js?v='+Date.now()+'"><\/script>');</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -596,7 +596,8 @@ tr:last-child td{border-bottom:0}
   var C = window.OCTAI_FIREBASE, ADMIN = (window.OCTAI_ADMIN_EMAIL||"").toLowerCase();
   var gate=$("gate");
   function showGate(title,msg,showOut){ gate.hidden=false; $("gTitle").textContent=title; $("gMsg").textContent=msg; $("gOut").hidden=!showOut; $("gIn").hidden=!!showOut; }
-  if(!C || !C.apiKey || !window.firebase){ setSync("bad","مش متظبط"); showGate("الدفتر لسه مش متظبط","حط إعدادات Firebase والإيميل في ملف firebase-config.js.",false); $("gIn").hidden=true; return; }
+  if(!window.firebase){ setSync("bad","مش متصل"); showGate("مكتبة Firebase مااتحمّلتش","اقفل مانع الإعلانات (AdBlock/uBlock) للموقع ده، أو جرّب متصفح تاني، وبعدين اعمل Refresh.",false); $("gIn").hidden=true; return; }
+  if(!C || !C.apiKey){ setSync("bad","مش متظبط"); showGate("الدفتر لسه مش متظبط","إعدادات Firebase مش واصلة. اعمل Refresh بعد دقيقة، أو راجع ملف firebase-config.js.",false); $("gIn").hidden=true; return; }
   firebase.initializeApp(C);
   var auth=firebase.auth(), unsubs=[];
   $("gIn").addEventListener("click",function(){ auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){ if(e && e.code!=="auth/popup-closed-by-user") toast("محصلش دخول، جرّب تاني"); }); });
