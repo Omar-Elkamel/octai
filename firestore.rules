@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // غيّر ADMIN_EMAIL_HERE لإيميلك بالحروف الصغيرة (نفس اللي في firebase-config.js)
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() == 'ADMIN_EMAIL_HERE';
+    }
+
+    function validLead(d) {
+      return d.keys().hasOnly(['name','phone','activity','plan','notes','status','source','date','createdAt'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 80
+        && d.phone is string && d.phone.size() <= 25
+        && d.activity is string && d.activity.size() <= 120
+        && d.plan is string && d.plan.size() <= 40
+        && d.notes is string && d.notes.size() <= 500
+        && d.status == 'جديد'
+        && d.source == 'site'
+        && d.date is string && d.date.size() == 10
+        && d.createdAt == request.time;
+    }
+
+    // الطلبات: أي زائر للموقع يقدر يبعت طلب جديد بس، ومحدش يقرا أو يعدّل غيرك
+    match /leads/{id} {
+      allow create: if isAdmin() || validLead(request.resource.data);
+      allow read, update, delete: if isAdmin();
+    }
+
+    // العملاء والمدفوعات والمصروفات: ليك إنت بس
+    match /clients/{id}  { allow read, write: if isAdmin(); }
+    match /payments/{id} { allow read, write: if isAdmin(); }
+    match /expenses/{id} { allow read, write: if isAdmin(); }
+  }
+}
